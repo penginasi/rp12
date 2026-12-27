@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🌱さん💜さん1期生関係リスト</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f1e9;--fg:#2b2620;--card:#fffdf8;--line:#ddd3c3;--wood:#8a6a48;--acc:#c0392b;--mut:#7a7166}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1915;--fg:#eee6d9;--card:#27231e;--line:#3d372f;--wood:#6b4f34;--acc:#e0644f;--mut:#a39a8c}}
+:root[data-theme="dark"]{--bg:#1c1915;--fg:#eee6d9;--card:#27231e;--line:#3d372f;--wood:#6b4f34;--acc:#e0644f;--mut:#a39a8c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+input,textarea,button{font:inherit;color:inherit}
+select{font:inherit;color:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:8px}
+input,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:8px}
+textarea{resize:vertical;min-height:64px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.chip{padding:3px 10px;font-size:13px;border-radius:99px}
+.chip.on{background:var(--fg);color:var(--bg)}
+details summary{cursor:pointer;color:var(--mut);font-size:13px}
+.shelf{display:flex;flex-wrap:wrap;gap:20px 6px;align-items:flex-end;padding:0 10px;min-height:170px;
+background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 150px,var(--wood) 150px,var(--wood) 158px,transparent 158px,transparent 170px)}
+.spine{height:150px;border:0;border-radius:3px 3px 0 0;padding:8px 0;color:#fff;writing-mode:vertical-rl;font-size:13px;font-weight:600;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;box-shadow:inset -3px 0 0 rgba(0,0,0,.18);transition:transform .15s}
+.spine:hover,.spine.sel{transform:translateY(-8px)}
+.spine.sel{outline:2px solid var(--fg)}
+.gh{font-size:13px;font-weight:600;color:var(--mut);margin:20px 0 8px}
+.gh:first-of-type{margin-top:0}
+.empty{color:var(--mut);padding:40px 0;text-align:center}
+.tag{display:inline-block;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-right:4px}
+a.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;border-radius:8px;padding:7px 12px;margin-right:6px}
+.count{color:var(--mut);font-size:13px;margin:0 0 6px}
+#status{color:var(--acc);font-size:13px;margin:0 0 10px;min-height:1em}
+</style>
+</head>
+<body>
+<main>
+<h1>📚 🌱さん💜さん1期生関係リスト</h1>
+<p class="sub">閲覧専用ページです。気になる背表紙をクリックして、YouTubeで開けます。</p>
+<p id="status"></p>
+<input id="q" placeholder="🔍 タイトル・タグ・メモ・チャンネルで検索">
+<div class="chips" id="chips"></div>
+<div id="legend" style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:-6px 0 12px"></div>
+<div class="card" id="detail" style="display:none;margin-top:4px"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><p class="count" id="count" style="margin:0"></p><select id="sort" style="width:auto;margin:0"><option value="new">新しい順</option><option value="old">古い順</option><option value="title">タイトル順</option><option value="kind">種類順</option></select></div>
+<div id="shelf"></div>
+<div class="card" id="wiki" style="margin-top:24px"><div class="gh" style="margin:0 0 10px">📖 非公式wiki</div><div id="wikiRows"></div></div>
+<div class="card" id="form" style="margin-top:24px">
+  <input id="url" placeholder="YouTubeのURL（動画・再生リスト・チャンネルどれでも）">
+  <div class="row"><input id="title" placeholder="タイトル（必須）"><input id="tags" placeholder="タグ（カンマ区切り 例: 料理,レシピ）"><select id="kind"><option value="">種類：自動判定</option><option value="video">動画</option><option value="playlist">再生リスト</option><option value="channel">チャンネル</option></select></div>
+  <textarea id="memo" placeholder="メモ（任意）"></textarea>
+  <button class="p" id="save">本棚に追加</button> <button id="cancel" style="display:none">編集をやめる</button>
+  <details style="margin-top:10px"><summary>まとめて追加 / 書き出し</summary>
+    <p class="sub" style="margin:8px 0 4px">1行に1本：「URL タイトル」の形式で貼り付けます。</p>
+    <textarea id="bulk" placeholder="https://youtu.be/xxxx 動画のタイトル"></textarea>
+    <div class="row" style="gap:6px"><button id="bulkAdd" style="flex:0 0 auto">まとめて追加</button><button id="exp" style="flex:0 0 auto">JSONを書き出す</button></div>
+  </details>
+</div>
+
+</main>
+<script>
+const DATA={"c0": {"s0": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 10, "t": "にじめんマイクラ 同時視聴・伏見ガクさん視点", "u": "https://youtube.com/playlist?list=PLRMTmE9nGfZ4"}, "s1": {"c": "", "g": [], "m": "", "o": 1, "t": "深夜の声劇　しずりん", "u": "https://youtube.com/playlist?list=PL0EE7SG9o_r-pTUMcbr2XDtQl9gtGv1ZP"}, "s10": {"c": "", "g": [], "m": "", "o": 10, "t": "ぴゅあ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDv9rDS3Z-rjYlkHnC71rOb"}, "s11": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 11, "t": "よつはぴさんとARK", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDhffkJl51LAAb3803sR1pf"}, "s12": {"c": "", "g": ["1期生"], "k": "playlist", "m": "", "o": 12, "t": "1期生切り抜きいろいろ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCngG0S3IhADyjsopvPW1oD"}, "s13": {"c": "", "g": [], "m": "", "o": 13, "t": "酔っ払い・深夜のとんでもねぇ雑談", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAxXpc_prLhD7DOkVwGDTyf"}, "s14": {"c": "", "g": [], "m": "", "o": 14, "t": "パチスロ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAbqY7C09qT7xygVLMLTzgH"}, "s15": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 15, "t": "にじバロカスタム　ハピフレ", "u": "https://youtube.com/playlist?list=PLMdkwtNGstb111q-aaSBCyn7cj2KIoEeS"}, "s16": {"c": "", "g": [], "m": "", "o": 16, "t": "音楽ライブ　振り返り", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDX6IUVtAjpjRkBL4Rs1zd4"}, "s17": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 17, "t": "にじさんじARK  切り抜き（にじさんじ切り抜きTV)", "u": "https://youtube.com/playlist?list=PLrc53ncrW2kKpjdtUnrvZBzuWbVQit-dc"}, "s18": {"c": "", "g": [], "k": "", "m": "", "o": 49, "t": "ぴぴさんの深夜三傑RKSの撮れ高まとめリスト", "u": "https://youtube.com/playlist?list=PLgRUeDIrAWs7MHrlnK9Kg1qwg_596D9vp"}, "s19": {"c": "", "g": [], "m": "", "o": 19, "t": "弦月さん葛葉さんとエペ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAoQljNWyUBA9BIy32e2VWM"}, "s2": {"c": "", "g": [], "m": "", "o": 2, "t": "しずりんのASMR", "u": "https://youtube.com/playlist?list=PLCyt-_F1W8NSRY3qNcFRgTCwkREEBTdcA"}, "s20": {"c": "", "g": [], "m": "", "o": 20, "t": "メロコさんの麻雀振り返り配信でコメ欄に", "u": "https://www.youtube.com/live/5e1ciJvFDQ8"}, "s21": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 21, "t": "スナイプ　ARK 切り抜き", "u": "https://youtu.be/UrYUD-UxBwE"}, "s22": {"c": "", "g": ["その他のチャンネル"], "k": "channel", "m": "", "o": -1790672231349, "t": "宇虹みゅーさんが作った🌱さん切り抜き　のリスト", "u": "https://youtube.com/playlist?list=PLzRhdyt9obb5krBta9OZjwHGYxijkfAmn"}, "s23": {"c": "", "g": ["1期生"], "k": "playlist", "m": "", "o": 23, "t": "マイクラ肝だめし", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAOve7gq93Qb8VskBzzIsgQ"}, "s24": {"c": "", "g": [], "m": "", "o": 24, "t": "おにろりコラボ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAyTiukf8Z-vzYyMgMhPSCB"}, "s3": {"c": "", "g": [], "m": "", "o": 3, "t": "ティンバーボーン", "u": "https://youtube.com/playlist?list=PLHWwdYbXCwj8"}, "s4": {"c": "", "g": ["GTA"], "k": "playlist", "m": "", "o": 5, "t": "TGSOBT", "u": "https://youtube.com/playlist?list=PLXIG87qTgMOg"}, "s5": {"c": "", "g": [], "k": "", "m": "", "o": 5, "t": "DCPグラセフ", "u": "https://youtube.com/playlist?list=PLB63vDgK7r0I"}, "s6": {"c": "", "g": [], "m": "ふらさん", "o": 6, "t": "Fraさん", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAleJ5M1lsgsjn_TL7QXD3r"}, "s7": {"c": "", "g": [], "m": "", "o": 7, "t": "セピアスト", "u": "https://youtube.com/@sepiast"}, "s8": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 0, "t": "ハピフレ切り抜き", "u": "https://youtube.com/playlist?list=PLSBP-10s0uQM"}, "s9": {"c": "", "g": ["その他のチャンネル"], "k": "channel", "m": "", "o": 9, "t": "メイカさんのチャンネル　切り抜き", "u": "https://youtube.com/playlist?list=PLUfCmGBW9rq0"}}, "c1": {"s25": {"c": "", "g": [], "m": "", "o": 25, "t": "SENSEさん関連の歌など", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbC9vATeab7-zuu6PQ8xuQaA"}, "s26": {"c": "イキヌキキリヌキさん", "g": [], "k": "", "m": "", "o": 26, "t": "渋谷ハジメのリスナー愛車紹介【切り抜き】", "u": "https://youtube.com/playlist?list=PLre_rrKJAA0-SW49iQPwh8buRublFymmt"}, "s27": {"c": "", "g": [], "m": "", "o": 27, "t": "主に神田さんと　(📷💚さん　🎙さん　🍵さんと3人でも含む)", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBfYt6dS7rx7_hqnYIAvUhP"}, "s28": {"c": "", "g": ["1期生"], "k": "playlist", "m": "", "o": 28, "t": "一期生は家族みたいなもんやから　委員長さん作リスト", "u": "https://youtube.com/playlist?list=PLnReX0Ruzg5KKhEHbGDVHTu3mCefSiyCQ"}, "s29": {"c": "", "g": [], "m": "", "o": 29, "t": "お披露目いろいろ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbA1TRvYIBehJbxo-NZUjzuR"}, "s30": {"c": "", "g": ["1期生"], "k": "playlist", "m": "", "o": 30, "t": "一期生コラボ　モイラ様作リスト", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDxOW3C-4HckLyH6MgKOrOE"}, "s31": {"c": "", "g": [], "m": "", "o": 31, "t": "長尾さん　エペ　凸待ち", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAWFQxmNXpublX1Uwwq5CWg"}, "s32": {"c": "", "g": ["箱内企画"], "k": "playlist", "m": "", "o": 32, "t": "ポケユナ大会", "u": "https://youtube.com/playlist?list=PLOIk6l6gGwA6XwVgBEQu8z6gpLbd2_j-9"}, "s33": {"c": "", "g": ["1期生"], "k": "", "m": "", "o": 33, "t": "🍁🗼🌱エペ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDp7xvhGeacnMbw4mLXXxAT"}, "s34": {"c": "", "g": [], "m": "", "o": 34, "t": "神域リーグチームヘラクレス関連　　千羽師匠が作ったリスト", "u": "https://youtube.com/playlist?list=PL4BG81WmaafqzHAYVWF1f8FdgyrC6nkxJ"}, "s35": {"c": "", "g": ["麻雀"], "k": "", "m": "", "o": 35, "t": "神域リーグ", "u": "https://youtube.com/playlist?list=PLl70PKbRMTyfavXqXOq47-mLg0W3Y_3UV"}, "s36": {"c": "", "g": [], "k": "", "m": "", "o": 18, "t": "静凛さんの深夜三傑リスト", "u": "https://youtube.com/playlist?list=PL0EE7SG9o_r-x9aWSCrOMFRTg363IxN_R"}, "s37": {"c": "", "g": [], "m": "", "o": 37, "t": "BF関連", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDyh_XRw7w7ciMdTPXrG-tD"}, "s38": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 38, "t": "にじVパチンコ大会", "u": "https://youtube.com/playlist?list=PLEL_SDIG79LZ0kQk3Br6UzAN_Cw8VEHYk"}, "s39": {"c": "", "g": ["箱内企画"], "k": "playlist", "m": "", "o": 39, "t": "にじさんじ麻雀杯　三麻も", "u": "https://youtube.com/playlist?list=PLJvtWp9XeXEM"}, "s40": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 40, "t": "ARK渋谷ハジメ　Fixさー　まーでさん作リスト", "u": "https://youtube.com/playlist?list=PL4lVBEhX6p-1omLRWJhfW74BwwZFCloJc"}, "s41": {"c": "", "g": ["麻雀"], "k": "", "m": "", "o": 41, "t": "花鳥風月", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDx4yCYGR_Au98JrAUAPCOM"}, "s42": {"c": "", "g": [], "m": "", "o": 42, "t": "壺教えますコラボ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBBBiXCTDZp4tg3-7xArs5N"}, "s43": {"c": "", "g": ["GTA"], "k": "", "m": "", "o": 43, "t": "ヘラシギさん視点　メイカさん切り抜き含む", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDAB3qwCZbLCQljGbc7Huut"}, "s44": {"c": "", "g": [], "m": "", "o": 44, "t": "西園さんと", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBb4MDgXUnFYIEz5hmGcUtr"}, "s45": {"c": "", "g": [], "m": "", "o": 45, "t": "桃鉄", "u": "https://youtube.com/playlist?list=PLA6g3mRPpsIs"}, "s46": {"c": "", "g": [], "m": "", "o": 46, "t": "雀魂公式　大会　番組", "u": "https://youtube.com/playlist?list=PLcSja-bar_xo"}, "s47": {"c": "", "g": [], "m": "", "o": 47, "t": "すしクラ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDKwjgcbId7kQXIcMpIXXE0"}, "s48": {"c": "", "g": ["麻雀"], "k": "", "m": "", "o": 48, "t": "神域リーグハイライト", "u": "https://youtube.com/playlist?list=PLl70PKbRMTyeaq1BbOB6Vt55C9bFjqeec"}, "s49": {"c": "", "g": [], "k": "", "m": "", "o": 36, "t": "深夜三傑RKS 白兎さんリスト", "u": "https://youtube.com/playlist?list=PLR4_9kCHMEN05SLhqXrBehgglPbMnVkQg"}}, "c2": {"s50": {"c": "", "g": [], "m": "", "o": 50, "t": "赤羽さんと", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCaBqWr5nTaoUt5uPsOxEro"}, "s51": {"c": "", "g": [], "m": "", "o": 51, "t": "神域交流戦", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDqDgIAS97vHRX600rTrrrT"}, "s52": {"c": "", "g": [], "m": "", "o": 52, "t": "雀魂大大感謝祭", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbD9KyfVqa-ygCEeKe_TfntW"}, "s53": {"c": "", "g": [], "m": "", "o": 53, "t": "桃さんと", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAU3R7U4LFhBovV1NCfdNHw"}, "s54": {"c": "", "g": [], "m": "", "o": 54, "t": "パワプロ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBDG4sNt9HnWkDJPTxNEvPH"}, "s55": {"c": "", "g": [], "m": "", "o": 55, "t": "咲乃もこさんと", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAvcn6jbudSjLo78_8btgHq"}, "s56": {"c": "", "g": [], "m": "", "o": 56, "t": "SCUM", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDtDllC5Zrh2UUzs4VCUh-Y"}, "s57": {"c": "", "g": [], "m": "", "o": 57, "t": "にじ3dの🌱さんの後ろに乗る", "u": "https://youtube.com/playlist?list=PLJtohpLVvDdA"}, "s58": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 58, "t": "ゴッフィー大会", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDcKXplELwhMZC4MH5mGhDn"}, "s59": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 59, "t": "歌謡祭2026  3日目　同時視聴", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBlZGAZMnnLbUSdKIvDhGCf"}, "s60": {"c": "", "g": [], "m": "", "o": 60, "t": "マイクラダンジョン", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbB9VhkRq204BACel6zjimmY"}, "s61": {"c": "", "g": [], "m": "", "o": 61, "t": "知らない世界with学術v", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBlfJebHcDnTgu2pPAK-fpZ"}, "s62": {"c": "", "g": ["GTA"], "k": "", "m": "", "o": 62, "t": "山本さんが最初の街の時語ってる", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCvyNhaAJiElhkYWqemNZGn"}, "s63": {"c": "", "g": ["その他のチャンネル"], "k": "channel", "m": "歌衣メイカさん", "o": 63, "t": "スパチャを送ってた ゲスト発表の回はタイムスタンプあり 同時視聴回1:55:17～", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAtwwdi_Y7n4WcZ_JjvNPGh"}, "s64": {"c": "", "g": [], "m": "", "o": 64, "t": "関西弁雑談", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBA1U6dlsBeM3zbGqBAlGBv"}, "s65": {"c": "", "g": [], "m": "", "o": 65, "t": "荒野GOGOFES", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbB-WjbrjwjyjHlbxhVHjFXf"}, "s66": {"c": "", "g": [], "k": "", "m": "", "o": 66, "t": "四季凪さん関連", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCzCxtklt3Mo0X63RazLoGd&si=zS7zbqSx5Rq_gNsL"}, "s67": {"c": "", "g": [], "m": "", "o": 67, "t": "クラッシュ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbASRWt8VvoPDeYCnN1WQ0MF"}, "s68": {"c": "", "g": [], "m": "", "o": 68, "t": "brave heart関連", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCqP-fJu213cRML1T3Jr5bm"}, "s69": {"c": "", "g": [], "m": "", "o": 69, "t": "漢組", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDbY9KacD-TV7uai7Yycg6K"}, "s70": {"c": "", "g": [], "m": "", "o": 70, "t": "文野環さんと", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAiEJ1WMRGtZDm87sX6syJw"}, "s71": {"c": "", "g": [], "m": "", "o": 71, "t": "BL", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDMutKTz325JOycbuAKCSZ0"}, "s72": {"c": "", "g": [], "m": "", "o": 72, "t": "麻雀コラボ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCS1WADJFrpLfb9CvtJSNSL"}, "s73": {"c": "", "g": ["麻雀"], "k": "playlist", "m": "", "o": 73, "t": "神域関連切り抜き詰め合わせ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbC1afz6oIjn74F7yDUK69kr"}, "s74": {"c": "", "g": ["GTA"], "k": "", "m": "", "o": 74, "t": "あどみんさんとチェイス", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAF3gnVQUrgeBts14xOxxSQ"}}, "c3": {"s75": {"c": "", "g": ["GTA"], "k": "", "m": "", "o": 75, "t": "ぽるがらさんとチェイス", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAfKzhU0F2cjLvxXCWmFMj1"}, "s76": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 76, "t": "キルリレー", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBzStTxdIZGvh69m8PGp__L"}, "s77": {"c": "", "g": ["箱内企画"], "k": "playlist", "m": "", "o": 77, "t": "KZHCUP", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbD0mJW7--EwdPWF7jI_KjK8"}, "s78": {"c": "", "g": [], "m": "", "o": 78, "t": "ちゃんちゃんポーカー", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCI8UcsXCP6qtnlYbDsxzuK"}, "s79": {"c": "", "g": ["1期生"], "k": "playlist", "m": "", "o": 79, "t": "２分の1期生麻雀", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDbiNSQJKeT8iqKiQ5hi1PG"}, "s80": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 80, "t": "I卓麻雀", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbB9DUDR3z86iKaPB4KcxhfH"}, "s81": {"c": "", "g": [], "m": "", "o": 81, "t": "ぽえ", "u": "https://youtube.com/playlist?list=PLa7aoQuA6HfQ"}, "s82": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 82, "t": "にじさんじ麻雀杯同時視聴", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbALtkStgec_o9NkAmT5jF5H"}, "s83": {"c": "", "g": [], "m": "", "o": 83, "t": "凸待つ方", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDoEHk1TKQP4lMnzao42xwu"}, "s84": {"c": "", "g": [], "m": "", "o": 84, "t": "瑠璃姉さんと", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDUx7KH3PYlLqNtFzmseJDF"}, "s85": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 85, "t": "ぽかちぇ　突発練習", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAm1FiZKxgCNud3zRw76ArB"}, "s86": {"c": "", "g": [], "m": "", "o": 86, "t": "おしゃぶりエペ", "u": "https://youtube.com/playlist?list=PLETx_TWb3QkE"}, "s87": {"c": "", "g": ["1期生"], "k": "playlist", "m": "", "o": 87, "t": "ちーちゃんと", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbB0XNldcqFIR4fIvq6awAkw"}, "s88": {"c": "", "g": [], "m": "", "o": 88, "t": "たるこふ静凛さん•渋谷ハジメさん•Fe：ふぇころんさん", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbD7h3PZrGCqeI9Y_Db7Nwi7"}, "s89": {"c": "", "g": [], "m": "", "o": 89, "t": "腹筋", "u": "https://youtube.com/playlist?list=PLFefH5WhyK7s"}, "s90": {"c": "", "g": [], "m": "", "o": 90, "t": "レムりん", "u": "https://youtube.com/playlist?list=PLUD3c58sQexw"}, "s91": {"c": "", "g": ["麻雀"], "k": "playlist", "m": "", "o": 91, "t": "千羽師匠と", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbC8sEwneL_Vu12tXT0PNU7d"}, "s92": {"c": "", "g": ["その他のチャンネル"], "k": "channel", "m": "", "o": 92, "t": "瀬戸あさひさんのチャンネル", "u": "https://youtube.com/playlist?list=PLeCWenZ7QVes"}, "s93": {"c": "", "g": [], "m": "", "o": 93, "t": "たみーさんと", "u": "https://youtube.com/playlist?list=PLeNJXhKvKYFg"}, "s94": {"c": "", "g": [], "m": "", "o": 94, "t": "一期生ライブ前キャス切り抜き", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDPugVNlH9C06p6U3bdqw0x"}, "s95": {"c": "", "g": [], "m": "", "o": 95, "t": "アーマードコア", "u": "https://youtube.com/playlist?list=PLNDl4oE6QJqs"}, "s96": {"c": "", "g": [], "m": "", "o": 96, "t": "バイオハザード深夜三傑含む", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBb5UF-9SLTzE1J1WF8ylyI"}, "s97": {"c": "", "g": ["箱内企画"], "k": "playlist", "m": "", "o": 97, "t": "にじバロカスタム本日中まで（まるちーずさん）", "u": "https://youtube.com/playlist?list=PLwKc-3QV9j77g37GO394omXAMlo1qhYUI"}, "s98": {"c": "", "g": [], "m": "", "o": 98, "t": "凸待ち行く方詰め合わせ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCawsJTitkfI8bl-66viJJr"}, "s99": {"c": "", "g": [], "m": "", "o": 99, "t": "メタルギアソリッド", "u": "https://youtube.com/playlist?list=PLZ-hX6KuiXE8"}}, "c4": {"s100": {"c": "", "g": ["麻雀"], "k": "playlist", "m": "", "o": 100, "t": "神域cランク関連", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBK42f4byTZTTliV0xbx5sX"}, "s101": {"c": "", "g": [], "m": "", "o": 101, "t": "デュエル", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbC1RKJuIBHIISTJlPd1f3rV"}, "s102": {"c": "", "g": [], "m": "", "o": 102, "t": "黛さんと", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDM4IPhTe7tsCkm0XVnu01A"}, "s103": {"c": "", "g": [], "m": "", "o": 103, "t": "たるこふ　🌱さんのみ", "u": "https://youtube.com/playlist?list=PLXTCazZTsNGE"}, "s104": {"c": "", "g": ["声劇"], "k": "playlist", "m": "", "o": 104, "t": "にじさんじ声劇", "u": "https://youtube.com/playlist?list=PLF-0j-pp8SUA170F6CpFGH3F3dz_D8eFu"}, "s105": {"c": "", "g": ["麻雀"], "k": "playlist", "m": "", "o": 105, "t": "神域リーグハイライト", "u": "https://youtube.com/playlist?list=PLl70PKbRMTyeaq1BbOB6Vt55C9bFjqeec"}, "s106": {"c": "", "g": [], "m": "", "o": 106, "t": "しぶみんとお散歩", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCB_MwGnvCKAdP_tJWN5R93"}, "s107": {"c": "", "g": [], "m": "", "o": 107, "t": "らぐなろく", "u": "https://youtube.com/playlist?list=PLW0Yf6bDNC1g"}, "s108": {"c": "", "g": [], "m": "", "o": 108, "t": "渋谷ハジメ　ASMR", "u": "https://youtube.com/playlist?list=PLfaiob1YMYLVddZwecoQ_tixf9hSCziof"}, "s109": {"c": "", "g": [], "m": "", "o": 109, "t": "雑談コラボ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBBkTa-FyTOdPQsc0XGMIjd"}, "s110": {"c": "", "g": [], "m": "", "o": 110, "t": "渋谷ハジメ　ラグナロク", "u": "https://youtube.com/playlist?list=PL4lVBEhX6p-2MhU2K_Jbd_fIy1-FWUde6"}, "s111": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": -1790673776691, "t": "渋谷ハジメ　ARK", "u": "https://youtube.com/playlist?list=PLVNCj4cuROWud_P_peBfheON5UqTvkad_"}, "s112": {"c": "", "g": [], "m": "", "o": 112, "t": "クラッシュ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbASRWt8VvoPDeYCnN1WQ0MF"}, "s113": {"c": "", "g": ["GTA"], "k": "", "m": "", "o": 113, "t": "山本さんが初めの街で🌱さんの事語ってる", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCvyNhaAJiElhkYWqemNZGn"}, "s114": {"c": "", "g": [], "m": "", "o": 114, "t": "ふみ様とデュエル", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCEH-4eLsbae1_ViKa5z3y7"}, "s115": {"c": "", "g": [], "m": "", "o": 115, "t": "車🚘のゲーム", "u": "https://youtube.com/playlist?list=PLZ6VLSIKtIZM"}, "s116": {"c": "", "g": [], "m": "", "o": 116, "t": "ぽえ", "u": "https://youtube.com/playlist?list=PLa7aoQuA6HfQ"}, "s117": {"c": "", "g": [], "m": "", "o": 117, "t": "ろる  🌈内🔫さん　🎲さん　🚪👿さん　💧さん　クラッシュ練習・試合　カスタム は自枠ないもの（おそらく）", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDPZ90pjwv6dSY0nbbqjmoL"}, "s118": {"c": "", "g": [], "m": "", "o": 118, "t": "深夜のPAで会いましょう", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAOaqbeKdlqHyeUKEMKLZYk"}, "s119": {"c": "渋谷ハジメ支部チャンネル作リスト", "g": ["箱内企画"], "k": "playlist", "m": "", "o": -1790673776690, "t": "ARK", "u": "https://youtube.com/playlist?list=PLPOk___XMY2IcWrJ_vfiQW8_LqFJSx6xs"}, "s120": {"c": "", "g": ["声劇"], "k": "playlist", "m": "", "o": 120, "t": "声劇　自分作リスト", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAn-10ucySEjKsK1o5affCD"}, "s121": {"c": "", "g": ["GTA"], "k": "playlist", "m": "", "o": 121, "t": "ぽるがらさんとチェイス", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAfKzhU0F2cjLvxXCWmFMj1"}, "s122": {"c": "", "g": [], "m": "", "o": 122, "t": "落語", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDgwuDt2nV2IeFXlQfPWTRp"}, "s123": {"c": "", "g": [], "m": "", "o": 123, "t": "一期生出身コラボ（樋口楓さんのリスト）", "u": "https://youtube.com/playlist?list=PLXVn5n2jQV_CveiggX7o2rSI2cDNmhgDC"}, "s124": {"c": "", "g": [], "m": "", "o": 124, "t": "神域関連切り抜き", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbC1afz6oIjn74F7yDUK69kr"}}, "c5": {"s125": {"c": "", "g": [], "k": "", "m": "", "o": 4, "t": "にじGTA切り抜き　同時視聴", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDiZX_znNn-VNGJQc_MUI0v"}, "s126": {"c": "", "g": [], "m": "", "o": 126, "t": "深夜三傑", "u": "https://youtube.com/playlist?list=PLR4_9kCHMEN05SLhqXrBehgglPbMnVkQg"}, "s127": {"c": "", "g": ["1期生"], "k": "", "m": "", "o": 127, "t": "えるハジ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbDcR_FiLEsL5QFIVQiEbiES"}, "s128": {"c": "", "g": ["声劇"], "k": "playlist", "m": "", "o": 128, "t": "にじさんじ声劇", "u": "https://youtube.com/playlist?list=PLF-0j-pp8SUA170F6CpFGH3F3dz_D8eFu"}, "s129": {"c": "", "g": [], "m": "", "o": 129, "t": "🐟さんと🌱さん•一期生", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAiEJ1WMRGtZDm87sX6syJw"}, "s130": {"c": "", "g": [], "m": "", "o": 130, "t": "白百合さんと", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbC05QuLzx5j8eATFpBt15Ah"}, "s131": {"c": "", "g": ["箱内企画"], "k": "", "m": "", "o": 131, "t": "あーく切り抜き詰め合わせ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBFkUNZgEIdNXIBUwZVG3HC"}, "s132": {"c": "", "g": ["GTA"], "k": "", "m": "", "o": 132, "t": "声メモ　さき先生視点", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbCm4vwIPDZGFzQKQrMlLiae"}, "s133": {"c": "渋谷ハジメ支部", "g": [], "m": "", "o": 133, "t": "ほらー詰め合わせ", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBZtSLeQoHejbkgHI9TgPQT"}}, "cnew": {"_": 1, "nmumcmie87xx": {"c": "", "g": [], "k": "", "m": "", "o": -1790666541728, "t": "渋谷ハジメさん", "u": "https://youtube.com/@shibuyahajime?si=sLG0Z3610OJzNN8M"}, "nmumcn71pk5s": {"c": "", "g": [], "k": "", "m": "", "o": -1790666573677, "t": "静凛さん", "u": "https://youtube.com/@shizukarin?si=Rl8ryDog2atXLwPX"}, "nmumco7s2u3q": {"c": "", "g": [], "k": "", "m": "", "o": -1790666621282, "t": "日本プロ麻雀協会", "u": "https://youtube.com/@nihonpromahjong?si=Fn1XiotTcAtLzTxs"}, "nmumcoy3plil": {"c": "", "g": [], "k": "", "m": "", "o": -1790666655397, "t": "日本将棋連盟", "u": "https://youtube.com/@shogiassociation?si=3Ry4aIWkHAqR4sDD"}, "nmumcpsqovnc": {"c": "", "g": [], "k": "", "m": "", "o": -1790666695104, "t": "囲碁将棋TV朝日新聞", "u": "https://youtube.com/@igoshogitv?si=VM2z_iyS-vaAw-b1"}, "nmumcqf75l11": {"c": "", "g": [], "k": "", "m": "", "o": -1790672674786, "t": "ぴぴ", "u": "https://youtube.com/@pipipi9632?si=29mNBQ6BhaC5Tlxa"}, "nmumcrr1dans": {"c": "", "g": [], "k": "", "m": "", "o": -1790666786209, "t": "最高位戦日本プロ麻雀協会", "u": "https://youtube.com/@saikouisen1976?si=SvhcBY0xtSNYiqs-"}, "nmumcsixu4s8": {"c": "", "g": [], "k": "", "m": "", "o": -1790666822370, "t": "コーヤン一門チャンネル", "u": "https://youtube.com/@koyanichimonyoutube?si=4BHKkt_TtVxz5CUz"}, "nmumctkwp2oc": {"c": "", "g": [], "k": "", "m": "", "o": -1790666871577, "t": "中日新聞　将棋", "u": "https://youtube.com/@chunichishogi?si=IMs0qHC4JyoB6ic5"}, "nmumcuec5loy": {"c": "", "g": [], "k": "", "m": "", "o": -1790666909717, "t": "将棋放浪記", "u": "https://youtube.com/@shogihoroki?si=So0AacTgXLurG6m7"}, "nmumcvczmy1m": {"c": "", "g": [], "k": "", "m": "", "o": -1790666954626, "t": "囲碁将棋プラス", "u": "https://youtube.com/@igoshogiplus?si=Grdg0tf4McFr1He8"}, "nmumcw6y227h": {"c": "", "g": [], "k": "", "m": "", "o": -1790666993450, "t": "日本プロ麻雀連盟", "u": "https://youtube.com/channel/UCqHDeUer8bgaqswSuFP7FxQ?si=T78NEfxescSlYkZC"}, "nmumfkhf74pu": {"c": "", "g": [], "k": "", "m": "", "o": -1790671726118, "t": "うに森いくら　🌱さん切り抜きチャンネル", "u": "http://www.youtube.com/@%E3%81%86%E3%81%AB%E6%A3%AE%E3%81%84%E3%81%8F%E3%82%89"}, "nmumfli4uv4e": {"c": "", "g": [], "k": "", "m": "", "o": -1790672126722, "t": "一般しぶみん", "u": "http://www.youtube.com/@ippan_shibumin"}, "nmumfnv4zv8x": {"c": "", "g": [], "k": "channel", "m": "", "o": -1790671533582, "t": "vtuber渋谷ハジメ切り抜き", "u": "https://youtube.com/@vtuber3757?si=I1-t42BXe5cA2IaC"}, "nmumfpmp2k1u": {"c": "", "g": [], "k": "channel", "m": "", "o": -1790671486003, "t": "赤鈴", "u": "http://www.youtube.com/@%E8%B5%A4%E9%88%B4"}, "nmumfy7sy4ad": {"c": "", "g": [], "k": "channel", "m": "", "o": -1790671643747, "t": "ハジヌキ", "u": "https://youtube.com/channel/UCKmZzhq5sNfG3wopg6SswNQ?si=060Fl4CamnoPZ8L9"}, "nmumg0gj9pp3": {"c": "", "g": [], "k": "channel", "m": "", "o": 22, "t": "じぇじぇ", "u": "https://youtube.com/@jj-ee-jj-ee?si=L1st-UtsIQf8vkZJ"}, "nmumg9yoyv9p": {"c": "", "g": [], "k": "channel", "m": "", "o": -1790666724209, "t": "イキヌキキリヌキ", "u": "https://youtube.com/channel/UCdnqEgOHeBAnwWz-QNPEAdg?si=v6oaKJ1dwThzeDjh"}, "nmumgt965ras": {"c": "", "g": [], "k": "playlist", "m": "", "o": -1790673574829, "t": "復活声劇同好会", "u": "https://youtube.com/playlist?list=PL0SNK9gKZgKvF26uZKp3LbNarjmkIw1j5&si=340cqd1AI67rxxwP"}, "nmumgud0trfs": {"c": "", "g": [], "k": "playlist", "m": "", "o": -1790673626477, "t": "声劇企画", "u": "https://youtube.com/playlist?list=PLU9jAewcDP2I&si=pSiPVAa-CvlTW9a-"}, "nmumgxkxefv0": {"c": "", "g": ["箱内企画"], "k": "playlist", "m": "", "o": 78, "t": "にじGTA 渋谷ハジメ視点", "u": "https://youtube.com/playlist?list=PLU9jAewcDP2I&si=pSiPVAa-CvlTW9a-"}, "nmumhxnew9yb": {"c": "", "g": [], "k": "playlist", "m": "", "o": -1793348899496, "t": "すとぐら", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAN3WEpZ-Qagon0BHOlQqZ_&si=DnONahmxhLx8_Tj2"}, "nmumi48arqrq": {"c": "", "g": [], "k": "", "m": "", "o": -1790675766531, "t": "優しい", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbAm53YRYDKKEYQe9dRlnscA&si=1Ydy4tzTZiGKFAUy"}, "nmumsfocvrjd": {"c": "", "g": [], "k": "playlist", "m": "", "o": -1790693096719, "t": "個人的作業用", "u": "https://youtube.com/playlist?list=PLZHFradPbOIo&si=rdsC8sz6yTx37o9v"}, "nmumswfth1m1": {"c": "", "g": ["GTA"], "k": "playlist", "m": "", "o": -1793076621129, "t": "gtaコラボ", "u": "https://youtube.com/playlist?list=PLIO8uCT_0Ktw&si=Fn0Nj07jL125PmVw"}, "nmvq7ivk9zt4": {"c": "", "g": ["GTA"], "k": "playlist", "m": "", "o": -1793076621130, "t": "シティスト", "u": "https://youtube.com/playlist?list=PLlvFYtinvKbBY9TeFfpO5BfUH6N85DRj7&si=dW-WIyyM_R4y-hiM"}, "nmvupmqw83uo": {"c": "", "del": true, "g": [], "k": "playlist", "m": "", "o": -1793348976185, "t": "TGS GTA2024", "u": "https://youtube.com/playlist?list=PLeBAqjti6ZlY&si=_SrfJVfBMnp_qcHI"}, "nmvupoe2h86o": {"c": "", "g": ["GTA"], "k": "playlist", "m": "", "o": -1790693878805, "t": "TGS GTA2024", "u": "https://youtube.com/playlist?list=PLeBAqjti6ZlY&si=_SrfJVfBMnp_qcHI"}, "nmx351uec8zd": {"c": "", "g": ["箱内企画"], "k": "playlist", "m": "", "o": -1796035309860, "t": "にじさんじDAYZ  神視点　ハジメ視点", "u": "https://youtube.com/playlist?list=PLQmj96o96GCo&si=gyQ5fzADq0DTbrrq"}, "nsyncshizurin1": {"c": "", "g": [], "k": "", "m": "", "o": -1793059200000, "t": "しずりんお歌参加", "u": "https://youtube.com/playlist?list=PL0EE7SG9o_r-qL91Tvd8WCzHnuVc-mBB2"}}};
+const WIKI={"h": "https://wikiwiki.jp/nijisanji/%E6%B8%8B%E8%B0%B7%E3%83%8F%E3%82%B8%E3%83%A1", "s": "https://wikiwiki.jp/nijisanji/%E9%9D%99%E5%87%9B"};
+let db=null,docs=DATA,items=[],sel=null,tagF='',kindF='',editId=null,canWrite=true;
+const KN={video:'動画',playlist:'再生リスト',channel:'チャンネル'};
+const RULES=[['将棋','#f6f6f2','#222'],['麻雀','#1c3f94','#fff'],['渋谷ハジメ','#8fd21a','#1e2b00'],['静凛|しずりん','#7b3fa0','#fff']];
+const KCOL={playlist:['#a9d3f5','#10263a'],video:['#d9c6f2','#2a1a40'],channel:['#e08a2e','#2b1600']};
+const BLUE=['麻雀コラボ','２分の1期生麻雀','2分の1期生麻雀','二分の一期生麻雀','たるこふ'];
+const CHAN=['vtuber渋谷ハジメ切り抜き'];
+const CAT=['1期生','深夜三傑','箱内企画','GTA','コメント','ソロ配信','麻雀'];
+const CATRE={'GTA':/GTA|グラセフ|すとぐら|ストグラ/,'コメント':/コメ/,'1期生':/[1１一]期生/,'深夜三傑':/深夜三傑/,'麻雀':/麻雀|雀魂/};
+const catOf=i=>CAT.find(c=>i.g.includes(c)||(CATRE[c]&&CATRE[c].test(i.t)));
+const HIDE=['コーヤン一門'];
+const hid=i=>HIDE.some(w=>i.t.includes(w))||(kindOf(i)==='channel'&&['将棋','麻雀'].includes(ruleKey(i)));
+function look(i){if(CHAN.some(w=>i.t.includes(w)))return KCOL.channel;if(BLUE.some(w=>i.t.includes(w)))return KCOL.playlist;const s=i.t+' '+i.g.join(' ')+' '+i.m+' '+i.c;for(const r of RULES)if(r[0].split('|').some(w=>s.includes(w)))return[r[1],r[2]];return KCOL[kindOf(i)]}
+function ruleKey(i){if(CHAN.some(w=>i.t.includes(w))||BLUE.some(w=>i.t.includes(w)))return null;const s=i.t+' '+i.g.join(' ')+' '+i.m+' '+i.c;for(const r of RULES)if(r[0].split('|').some(w=>s.includes(w)))return r[0];return null}
+const kindOf=i=>i.k||(/youtube\.com\/(@|channel\/|c\/|user\/)/.test(i.u)?'channel':/[?&]list=/.test(i.u)?'playlist':'video');
+const $=id=>document.getElementById(id);
+const say=m=>{$('status').textContent=m||''};
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const uid=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const tagsOf=s=>(s||'').split(/[,、]/).map(t=>t.trim()).filter(Boolean);
+
+function rebuild(){
+  items=[];
+  for(const dk of Object.keys(docs))for(const id of Object.keys(docs[dk])){
+    const v=docs[dk][id];
+    if(v&&typeof v==='object'&&v.t&&!v.del)items.push({id,dk,t:v.t,u:v.u||'',g:v.g||[],m:v.m||'',c:v.c||'',o:v.o||0,k:v.k||''});
+  }
+  items.sort((a,b)=>a.o-b.o);
+  if(sel&&!items.some(i=>i.id===sel))sel=null;
+  render();
+}
+async function put(dk,patch){
+  if(!db){say('共有データに接続できません');return false}
+  try{await db.doc('chunks/'+dk).update(patch);say('');return true}
+  catch(e){say('保存できませんでした（編集権限が必要です）: '+(e&&e.code||'error'));return false}
+}
+$('save').onclick=async()=>{
+  const k=$('kind').value,u=$('url').value.trim(),t=$('title').value.trim(),g=tagsOf($('tags').value),m=$('memo').value.trim();
+  if(!t){alert('タイトルを入力してください');return}
+  if(editId){const it=items.find(i=>i.id===editId);if(it)await put(it.dk,{[it.id]:{t,u,g,m,c:it.c,o:it.o,k}})}
+  else await put('cnew',{[uid()]:{t,u,g,m,c:'',o:-Date.now(),k}});
+  resetForm();
+};
+$('cancel').onclick=resetForm;
+function resetForm(){editId=null;['url','title','tags','memo','kind'].forEach(k=>$(k).value='');$('save').textContent='本棚に追加';$('cancel').style.display='none'}
+$('bulkAdd').onclick=async()=>{
+  const patch={};let n=0,t0=Date.now();
+  $('bulk').value.split('\n').forEach(l=>{
+    const m=l.trim().match(/^(https?:\/\/\S+)\s*(.*)$/);
+    if(m){patch[uid()+n]={t:m[2].trim()||m[1],u:m[1],g:[],m:'',c:'',o:-(t0+n)};n++}
+  });
+  if(n&&await put('cnew',patch)){$('bulk').value='';say(n+'件追加しました')}
+};
+$('exp').onclick=()=>{$('bulk').value=JSON.stringify(items.map(i=>({title:i.t,url:i.u,tags:i.g,memo:i.m,channel:i.c})));$('bulk').select()};
+$('q').oninput=render;
+$('sort').onchange=render;
+[...RULES.filter(r=>r[0]!=='将棋').map(r=>[r[0].replace('|','・'),r[1]]),['再生リスト',KCOL.playlist[0]],['動画',KCOL.video[0]],['チャンネル',KCOL.channel[0]]].forEach(([n,c])=>{const s=document.createElement('span'),d=document.createElement('i');d.style.cssText='display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;border:1px solid rgba(0,0,0,.3);background:'+c;s.appendChild(d);s.appendChild(document.createTextNode(n));$('legend').appendChild(s)});
+
+function render(){
+  const q=$('q').value.trim().toLowerCase();
+  const all=[...new Set(items.flatMap(i=>i.g))];
+  const chips=$('chips');chips.textContent='';
+  ['','video','playlist','channel'].forEach(k=>{
+    const b=document.createElement('button');b.className='chip'+(k===kindF?' on':'');b.textContent=k?KN[k]:'種類:すべて';if(k)b.style.borderLeft='8px solid '+KCOL[k][0];
+    b.onclick=()=>{kindF=k;render()};chips.appendChild(b);
+  });
+  if(all.length)['',...all].forEach(t=>{
+    const b=document.createElement('button');b.className='chip'+(t===tagF?' on':'');b.textContent=t||'タグ:すべて';
+    b.onclick=()=>{tagF=t;render()};chips.appendChild(b);
+  });
+  const list=items.filter(i=>!hid(i)&&(!tagF||i.g.includes(tagF))&&(!kindF||kindOf(i)===kindF)&&(!q||(i.t+' '+i.g.join(' ')+' '+i.m+' '+i.c).toLowerCase().includes(q)));
+  const sv=$('sort').value;
+  if(sv==='old')list.sort((a,b)=>b.o-a.o);
+  else if(sv==='title')list.sort((a,b)=>a.t.localeCompare(b.t,'ja'));
+  else if(sv==='kind')list.sort((a,b)=>kindOf(a).localeCompare(kindOf(b))||a.o-b.o);
+  const filtering=!!(q||tagF||kindF);
+  const shown=list.find(i=>i.id===sel)||(filtering?list[0]:null);
+  $('count').textContent=list.length+' / '+items.filter(i=>!hid(i)).length+' 冊';
+  const root=$('shelf');root.textContent='';
+  if(!list.length){const d=document.createElement('div');d.className='empty';d.textContent=items.length?'見つかりませんでした':'読み込み中、またはまだ本がありません。';root.appendChild(d)}
+  const isCh=i=>kindOf(i)==='channel',rk=i=>ruleKey(i);
+  const GR=[['渋谷ハジメ・静凛・セピアストのチャンネル',i=>isCh(i)&&(rk(i)==='渋谷ハジメ'||rk(i)==='静凛|しずりん'||i.t.includes('セピアスト'))],['将棋・麻雀のチャンネル',i=>isCh(i)&&(rk(i)==='将棋'||rk(i)==='麻雀')],['その他のチャンネル',isCh],...CAT.map(c=>[c,i=>catOf(i)===c]),['その他の動画・再生リスト',()=>true]].map(g=>[g[0],g[1],[]]);
+  list.forEach(i=>{GR.find(g=>g[1](i))[2].push(i)});
+  GR.forEach(([name,,arr])=>{
+    if(!arr.length)return;
+    const gh=document.createElement('div');gh.className='gh';gh.textContent=name+'（'+arr.length+'）';root.appendChild(gh);
+    const shelf=document.createElement('div');shelf.className='shelf';root.appendChild(shelf);
+    arr.forEach(i=>{
+      const h=hash(i.t),b=document.createElement('button');
+      b.className='spine'+(shown&&i.id===shown.id?' sel':'');
+      b.style.width=(34+h%18)+'px';{const c=look(i);b.style.background=c[0];b.style.color=c[1];b.style.border='1px solid rgba(0,0,0,.28)'}
+      b.textContent=(isCh(i)?'📺 ':'')+i.t;b.title=i.t;b.onclick=()=>{sel=i.id;render();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})};
+      shelf.appendChild(b);
+    });
+  });
+  $('form').style.display=canWrite?'block':'none';
+  detail(shown);
+}
+let wiki={h:'',s:''};
+const okUrl=u=>/^https?:\/\/\S+$/.test(u||'');
+function renderWiki(){
+  $('wiki').style.display=(canWrite||okUrl(wiki.h)||okUrl(wiki.s))?'block':'none';
+  const box=$('wikiRows');box.textContent='';
+  [['h','渋谷ハジメさん'],['s','静凛さん']].forEach(([k,name])=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px';
+    const lb=document.createElement('strong');lb.style.minWidth='7em';lb.textContent=name;row.appendChild(lb);
+    if(okUrl(wiki[k])){const a=document.createElement('a');a.className='btn';a.style.margin='0';a.href=wiki[k];a.target='_blank';a.rel='noopener noreferrer';a.textContent='📖 wikiを開く';row.appendChild(a)}
+    else{const s=document.createElement('span');s.style.color='var(--mut)';s.textContent='未登録';row.appendChild(s)}
+    if(canWrite&&db){
+      const inp=document.createElement('input');inp.placeholder='wikiのURLを貼り付け';inp.value=wiki[k]||'';inp.style.cssText='flex:1 1 220px;margin:0';
+      const sv=document.createElement('button');sv.textContent='保存';
+      sv.onclick=async()=>{const v=inp.value.trim();if(v&&!okUrl(v)){alert('http(s)から始まるURLを入れてください');return}
+        try{await db.doc('meta/wiki').set(Object.assign({},wiki,{[k]:v}));say('')}catch(e){say('保存できませんでした（編集権限が必要です）')}};
+      row.appendChild(inp);row.appendChild(sv);
+    }
+    box.appendChild(row);
+  });
+}
+function detail(it){
+  const box=$('detail');
+  if(!it){box.style.display='none';return}
+  box.style.display='block';box.textContent='';
+  const mk=(tag,css,txt)=>{const e=document.createElement(tag);if(css)e.style.cssText=css;if(txt)e.textContent=txt;box.appendChild(e);return e};
+  mk('h2','font-size:17px;margin:0 0 8px',it.t);
+  const tg=mk('div','margin-bottom:8px');
+  {const ks=document.createElement('span');ks.className='tag';ks.textContent=KN[kindOf(it)];ks.style.borderLeft='6px solid '+KCOL[kindOf(it)][0];tg.appendChild(ks)}
+  it.g.forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;tg.appendChild(s)});
+  if(it.c)mk('p','margin:0 0 6px;color:var(--mut)','📺 '+it.c);
+  if(it.m)mk('p','margin:0 0 10px;white-space:pre-wrap',it.m);
+  if(/^https?:\/\//.test(it.u)){const a=mk('a','','▶ 再生（YouTubeで開く）');a.className='btn';a.href=it.u;a.target='_blank';a.rel='noopener noreferrer'}
+  if(!canWrite)return;
+  const e=mk('button','margin-right:6px','編集');
+  e.onclick=()=>{editId=it.id;$('url').value=it.u;$('title').value=it.t;$('tags').value=it.g.join(',');$('memo').value=it.m;$('kind').value=it.k;$('save').textContent='変更を保存';$('cancel').style.display='inline-block';$('form').scrollIntoView({behavior:'smooth'})};
+  const d=mk('button','','本棚から外す');
+  d.onclick=async()=>{if(confirm('「'+it.t+'」を削除しますか？（全員の一覧から消えます）'))await put(it.dk,{[it.id]:{del:true}})};
+}
+canWrite=false;wiki=WIKI;rebuild();renderWiki();
+</script>
+</body>
+</html>
